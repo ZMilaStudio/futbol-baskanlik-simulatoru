@@ -244,3 +244,13 @@ Owner, `98ed8f96a2d5b038029d0ffc565ce5e7664cd171` tasarım HEAD'i / `3d32724cd89
 Legacy `currentSaveVersion=1` ve firstfuture `ownedOpeningSaveVersion=2` unchanged; ayrı `historicalOpeningSaveVersion=3`. Origin `historicalBasicX1`, phase `historicalPromisePending`, profile `canonicalHistoricalOpeningV1`. Complete original input blueprint ve prepared digest kullanılır; generated world ikinci persisted root olarak kaydedilmez. Historical manager authority unavailable ve FULL-M65 equivalence unproven kalır.
 
 G1a isolated single-writer / non-overlapping live-owner sınırı korunur. Yeni typed manual file store, canonical-identical no-op ve incompatible target refusal uygular; existing saved-mobile/catalog/namespace unchanged. Global lease/fencing/anti-fork/anti-replay/concurrent no-clobber/power-loss garantisi yoktur. Restored facade Pending→Resolved→ack→W0→W1 ile sınırlıdır; yalnız Pending kaydedilir. W2+, diğer historical cuts, Slice3, mobile wiring, autosave, G1b, signing/release/Play yetkili değildir. Draft PR/natural CI yetkilidir; Ready/merge ayrı exact-HEAD owner onayı ister.
+
+
+## 2026-12-03 — Onaylı historical accepted opening contract (N1–N4)
+
+- N1: Genuine season0 Promise Resolved ve acknowledged W0 ayrı explicit durable cuts; her ikisi aynı gerçek48acceptedpromise değerini taşır. W1 durable değildir; narrow restore yalnız W1'e kadar gider.
+- N2: Legacy1/future2/Pending3 değiştirilmeden ayrı typed M65 v4, exact13key payload ve kapalı iki phase. Migration, auto career conversion, second world root veya redundant ack receipt yok.
+- N3: Full genuine preparation/context ve exact accepted primitive validation sonrasında final/private-minted claim ile tek fresh boundary'ye committed-value admission. Submit/onApplied replay ve public raw-root adoption yok.
+- N4: Original full owner ve existing v3-restored owner için ayrı explicit v4 capture API; eski v3 encodeCurrentOpening Pending-only kalır. Exact19file allowlist, R01–R22/J01–J08 ve gerçek bağımsız process/dinamik non-replay proof zorunlu.
+
+G1a single-writer/non-overlapping-owner contract'ı, historical manager unavailable ve historical FULL-M65 unproven sınırları aynı. M65 sole persisted authority; v1/v2/v3 ve saved-mobile behavior unchanged. No autosave/G1b/mobile wiring/workflow change/merge/release yetkisi bu unit'ten türetilmez. Semantik olarak tutarlı yeniden-checksum'lanmış save için producer authentication veya global anti-replay garantisi verilmez.

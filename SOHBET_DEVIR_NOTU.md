@@ -458,3 +458,14 @@ Yeni historical public API: original Owned.captureHistoricalOpening + historical
 Actual original source club/league order private defensive copies olarak tutulur; prepared sorted leagues'ten geçmiş input sırası çıkarılmaz. Trusted wrapper private-final producer record mint eder. Raw direct factory/claim yeni capture authority yaratmaz; eski raw submission davranışı korunur. Reserved owner'a verifyNewGame çağrısı/M80 pointer clear yok; ayrı pristine comparison source kullanılır.
 
 H01–H22/I01–I07 acceptance genuine fixtures, independent A/B/C OS processes, full primitive W0/W1 parity, strict schema/identity/provenance/foreign-stale-duplicate guards ve gerçek process-kill cuts gerektirir. Oracle runtime restore authority değildir. Validation sürüyor; exact sonuçlar final evidence paketindedir. Android fresh build bu core-only scope'ta yenilenmedi: KNOWN ENVIRONMENT DISK LIMIT. Historical PR147 process/PID proof'u full displayed activity, interactive gameplay veya physical device proof değildir.
+
+
+## 2026-12-03 — M102 historical accepted Resolved/W0
+
+N1–N4 exact design f896e677 owner tarafından implementation için onaylandı; base main446c5a8/treee8e8a1a. Feature branch `feat/m102-historical-accepted-opening-20261202`. Yalnız exact19file kapsamı: typed v4, genuine original/v3 capture, closed committed-value admission, detached narrow owner, typed G1a manual store ve yeni codec/restore/process acceptance testleri.
+
+Storage blocker için yalnız owner-approved `/home/agent/.dartServer/.analysis-driver` cache içeriği temizlendi; parent ve diğer tüm veriler korundu. Ölçülen allocated removal566575104B; usable persistent increase540643328B. Kaynak ve Git commit/bundle'ları kalıcı alanda; yeniden üretilebilir test/build temporary state RAM'de. Her meaningful stage local commit ve verified bundle/bare restore/fsck ile korunur; cleanup source/backup silme yetkisi değildir.
+
+Yeni saved phases historicalPromiseResolved/historicalAcknowledgedW0; origin historicalBasicX1/profile canonicalHistoricalOpeningV1. Aynı v3 decisionId ve once-bound career nonce korunur. W0 restore acknowledgement replay yapmaz. W1 yalnız transient terminal execution; W2/saveW1/closing/postseason/mobile rights yoktur.
+
+Final acceptance/validation kanıtı `evidence/m102-accepted-implementation-20261203` dış çalışma kayıtları ve exact-HEAD PR raporunda tutulur. Kaynak kabiliyeti ile local PASS, PR CI, actual-main closure ayrı değerlendirilir. Ready/merge için fresh owner exact-HEAD onayı gerekir. Yeni Android build bu core/application scope'ta yenilenmez; KNOWN ENVIRONMENT DISK LIMIT ve PR147 process/PID-only evidence sınırı korunur.
