@@ -163,12 +163,19 @@ void main() {
     test('R06/R07 ' + phase + ' actual VM entry counters prove zero replay',
         () async {
       final save = File(root.path + '/save.json');
-      await save.writeAsString(worker.createAcceptedOpening(phase));
+      final oracle = File(root.path + '/oracle.json');
+      success(await runWorker(['produce', save.path, phase, oracle.path]));
       final measured = await worker.monitorRestore(save, phase);
       final counts = measured['counts'] as Map;
       expect(counts.values, everyElement(0));
       expect(counts, hasLength(4));
       expect(measured['exit'], 0);
+      expect(measured['foreignClaimRejected'], isTrue);
+      expect(measured['consumedClaimRejected'], isTrue);
+      expect(measured['duplicateAdmissionRejected'], isTrue);
+      final actualOracle = jsonDecode(await oracle.readAsString()) as Map;
+      worker.requireExact(
+          actualOracle['completeConsequence'], measured['actualConsequence']);
       print('Measured restore entry counters ' +
           phase +
           ': ' +

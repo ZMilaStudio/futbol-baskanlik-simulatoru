@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:futbol_baskanlik_m0/player_president_promise_control.dart'
+    show PlayerPromiseDecisionContext;
 import 'package:futbol_baskanlik_m0/futbol_baskanlik_m0.dart';
 import 'package:futbol_baskanlik_m0/player_president_owned_season_application.dart';
 import 'package:futbol_baskanlik_m0/player_president_durable_historical_opening_application.dart';
@@ -266,6 +268,93 @@ void main() {
               .currentStep,
           isA<DurableAcceptedHistoricalPromiseResolved>());
     }
+  });
+  test(
+      'R19 genuine contexts cover every promise enum and alternate controlled choice',
+      () {
+    final fixture = old.createHistoricalOpeningApplication();
+    final prepared = fixture.historicalOpeningObservation['prepared'] as Map;
+    final available = <String, String>{};
+    for (final entry in prepared['promiseContexts'] as List) {
+      final item = entry as Map;
+      for (final type in item['allowedTypes'] as List) {
+        available.putIfAbsent(
+            type as String, () => item['context']['clubId'] as String);
+      }
+    }
+    expect(available.keys.toSet(),
+        containsAll(PresidentPromiseType.values.map((v) => v.name)));
+    for (final type in PresidentPromiseType.values) {
+      final app =
+          old.createHistoricalOpeningApplication(clubId: available[type.name]!);
+      final pending =
+          app.currentStep as PlayerPresidentOwnedSeasonPromisePending;
+      expect(
+          pending.request
+              .contextAs<PlayerPromiseDecisionContext>()
+              .allowedTypes,
+          contains(type));
+      final result = app.submitPromise(expected: pending, choice: type);
+      final raw = app.captureHistoricalAcceptedOpening(expectedStep: result);
+      final restored =
+          PlayerPresidentDurableHistoricalAcceptedApplication.restoreEncoded(
+              raw);
+      final actual =
+          restored.currentStep as DurableAcceptedHistoricalPromiseResolved;
+      expect(actual.consequence.promise.type, type);
+      worker.requireExact(old.consequenceFacts(result.consequence),
+          old.consequenceFacts(actual.consequence));
+      worker.requireExact(
+          app.historicalOpeningObservation, restored.openingObservation);
+      final a0 = app.continueAfterPromise(expected: result);
+      final b0 = restored.continueAfterPromise(expectedResolution: actual);
+      worker.requireExact(
+          old.weeklyFacts(a0.fixtures), old.weeklyFacts(b0.fixtures));
+      final a1 = app.advanceRound(expected: a0);
+      final b1 = restored.advanceFirstRound(expectedW0: b0);
+      worker.requireExact(
+          old.weeklyFacts(a1.fixtures), old.weeklyFacts(b1.fixtures));
+    }
+  }, timeout: const Timeout(Duration(minutes: 2)));
+  test(
+      'R19 nondefault config and reversed source/member/club order retain exact W1',
+      () {
+    const config = SimulationConfig(
+        careerSeed: 42,
+        simulationVersion: 2,
+        homeAdvantageRating: 1.25,
+        baseHomeGoals: 1.4,
+        baseAwayGoals: 1.1,
+        ratingScale: 39,
+        minExpectedGoals: 0.2,
+        maxExpectedGoals: 4.2);
+    final app = old.createHistoricalOpeningApplication(
+        config: config,
+        electionInterval: 1,
+        reverseClubs: true,
+        reverseLeagues: true,
+        reverseMembers: true);
+    final p = app.currentStep as PlayerPresidentOwnedSeasonPromisePending;
+    final allowed =
+        p.request.contextAs<PlayerPromiseDecisionContext>().allowedTypes;
+    final r = app.submitPromise(expected: p, choice: allowed.last);
+    final a0 = app.continueAfterPromise(expected: r);
+    final raw = app.captureHistoricalAcceptedOpening(expectedStep: a0);
+    final saved = codec.decodeHistoricalAcceptedOpening(raw);
+    expect(saved.config.careerSeed, 42);
+    expect(saved.config.simulationVersion, 2);
+    expect(saved.electionInterval, 1);
+    expect(saved.sourceLeagues.map((l) => l.tier.level), [3, 2, 1]);
+    final restored =
+        PlayerPresidentDurableHistoricalAcceptedApplication.restoreEncoded(raw);
+    worker.requireExact(
+        app.historicalOpeningObservation, restored.openingObservation);
+    final b0 = restored.currentStep as DurableAcceptedHistoricalW0;
+    worker.requireExact(
+        old.weeklyFacts(a0.fixtures), old.weeklyFacts(b0.fixtures));
+    worker.requireExact(
+        old.weeklyFacts(app.advanceRound(expected: a0).fixtures),
+        old.weeklyFacts(restored.advanceFirstRound(expectedW0: b0).fixtures));
   });
   test(
       'R14 private/final proofs and public export boundaries compile fail closed',

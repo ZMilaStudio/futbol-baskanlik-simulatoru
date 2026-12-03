@@ -3,19 +3,25 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:io';
+import 'package:futbol_baskanlik_m0/player_president_promise_control.dart'
+    show PlayerPromiseDecisionContext;
 
 import 'package:futbol_baskanlik_m0/futbol_baskanlik_m0.dart';
 import 'package:futbol_baskanlik_m0/player_president_owned_season_application.dart';
 import 'package:futbol_baskanlik_m0/player_president_owned_historical_accepted_persistence.dart';
 import 'package:futbol_baskanlik_m0/player_president_durable_historical_accepted_application.dart';
 import 'package:futbol_baskanlik_m0/player_president_durable_historical_opening_application.dart';
-import 'package:futbol_baskanlik_m0/player_president_interactive_decision_application_session.dart';
+import 'package:futbol_baskanlik_m0/player_president_interactive_decision_application_session.dart'
+    show PlayerPresidentInteractiveDecisionApplicationSession;
 import 'package:futbol_baskanlik_m0/player_president_interactive_decision_session.dart';
 import 'owned_historical_opening_worker.dart' as initial;
 
 const codec = PlayerPresidentTicketPricingRuntimeSaveCodec();
 const acceptedStore = M65OwnedHistoricalAcceptedFileStore();
 PlayerPresidentPreseasonPromiseBoundary? foreignBoundary;
+// Test-only debugger observations, never persisted or used as restore input.
+dynamic observedClaimForTest;
+dynamic observedBoundaryForTest;
 
 String createAcceptedOpening(
   String phase, {
@@ -411,6 +417,7 @@ Future<Map<String, Object?>> monitorRestore(
     };
     final bps = <String, String>{};
     Map<String, dynamic>? acceptedClass;
+    String? admissionBreakpoint;
     for (final lib in iso['libraries'] as List) {
       if (!(lib['uri'] as String).contains('futbol_baskanlik_m0/')) continue;
       final library =
@@ -424,6 +431,14 @@ Future<Map<String, Object?>> monitorRestore(
         if (!wanted.containsKey(cls['name'])) continue;
         final full = await rpc(
             'getObject', {'isolateId': isolate, 'objectId': cls['id']});
+        if (cls['name'] == 'PlayerPresidentPreseasonPromiseBoundary' &&
+            !positive) {
+          final admission = (full['functions'] as List)
+              .singleWhere((f) => f['name'] == 'restoreAcceptedHistorical');
+          final bp = await rpc('addBreakpointAtEntry',
+              {'isolateId': isolate, 'functionId': admission['id']});
+          admissionBreakpoint = bp['id'] as String;
+        }
         final fn = (full['functions'] as List)
             .singleWhere((f) => f['name'] == wanted[cls['name']]);
         final bp = await rpc('addBreakpointAtEntry',
@@ -434,7 +449,7 @@ Future<Map<String, Object?>> monitorRestore(
     if (bps.length != wanted.length)
       throw StateError('Unresolved required VM targets');
     String? publicationBreakpoint;
-    if (killBeforePublication) {
+    if (!positive) {
       if (acceptedClass == null)
         throw StateError('Missing accepted facade class');
       final constructors = (acceptedClass['functions'] as List)
@@ -450,6 +465,34 @@ Future<Map<String, Object?>> monitorRestore(
       publicationBreakpoint = bp['id'] as String;
     }
     final counts = {for (final key in wanted.keys) key: 0};
+    var foreignClaimRejected = false;
+    var consumedClaimRejected = false;
+    var duplicateAdmissionRejected = false;
+    Object? actualConsequence;
+    final rootLibrary = iso['rootLib']['id'];
+    Future<Map<String, dynamic>> evaluate(String expression,
+            [Map<String, String> scope = const {}]) =>
+        rpc('evaluate', {
+          'isolateId': isolate,
+          'targetId': rootLibrary,
+          'expression': expression,
+          'scope': scope,
+          'disableBreakpoints': true,
+        });
+    Future<Map<String, dynamic>> frame(String expression) =>
+        rpc('evaluateInFrame', {
+          'isolateId': isolate,
+          'frameIndex': 0,
+          'expression': expression,
+          'disableBreakpoints': true,
+        });
+    void requireTrue(Map<String, dynamic> response, String operation) {
+      if (response['valueAsString'] != 'true') {
+        throw StateError(
+            'VM negative failed: ' + operation + ' ' + response.toString());
+      }
+    }
+
     while (true) {
       next = pause();
       await rpc('resume', {'isolateId': isolate});
@@ -463,10 +506,71 @@ Future<Map<String, Object?>> monitorRestore(
       final hits = event['pauseBreakpoints'] as List? ?? [];
       if (hits.isEmpty) throw StateError('Unidentified VM pause');
       for (final bp in hits) {
+        if (bp['id'] == admissionBreakpoint) {
+          final claim = await frame('claim');
+          final boundary = await frame('this');
+          if (claim['id'] is! String || boundary['id'] is! String) {
+            throw StateError('Real admission values missing at VM frame');
+          }
+          await evaluate('observedClaimForTest = claimValue',
+              {'claimValue': claim['id'] as String});
+          await evaluate('observedBoundaryForTest = boundaryValue',
+              {'boundaryValue': boundary['id'] as String});
+          requireTrue(await evaluate('''(() {
+            final before = foreignBoundary!.pending;
+            try { foreignBoundary!.restoreAcceptedHistorical(claim: observedClaimForTest); return false; }
+            on StateError { return identical(foreignBoundary!.pending, before) && foreignBoundary!.applied == null; }
+          })()'''), 'foreign genuine boundary claim');
+          foreignClaimRejected = true;
+          continue;
+        }
         if (bp['id'] == publicationBreakpoint) {
-          killed = process.kill(ProcessSignal.sigkill);
-          if (!killed) throw StateError('J06 worker kill failed');
-          break;
+          requireTrue(await evaluate('''(() {
+            try { observedClaimForTest.validateFor(observedBoundaryForTest); return false; }
+            on StateError { return observedBoundaryForTest.applied != null; }
+          })()'''), 'consumed actual claim');
+          consumedClaimRejected = true;
+          requireTrue(await evaluate('''(() {
+            final before = observedBoundaryForTest.applied;
+            try { observedBoundaryForTest.restoreAcceptedHistorical(claim: observedClaimForTest); return false; }
+            on StateError { return identical(observedBoundaryForTest.applied, before); }
+          })()'''), 'duplicate admission');
+          duplicateAdmissionRejected = true;
+          final observed = await evaluate('''(() {
+            final c = observedBoundaryForTest.applied.consequence;
+            dynamic promise(dynamic p) => {
+              'id':p.id,'clubId':p.clubId,'seasonIndex':p.seasonIndex,'type':p.type.name,
+              'targetLeaguePosition':p.targetLeaguePosition,'targetDebtReductionBps':p.targetDebtReductionBps};
+            return jsonEncode({'kind':c.kind.name,'controlledClubId':c.controlledClubId,
+              'context':{'clubId':c.context.context.clubId,'seasonIndex':c.context.context.seasonIndex,
+                'tier':c.context.context.tier.level,'leagueSize':c.context.context.leagueSize,
+                'expectedPosition':c.context.context.expectedPosition,
+                'openingCashMinorUnits':c.context.context.openingCash.minorUnits,
+                'openingDebtMinorUnits':c.context.context.openingDebt.minorUnits},
+              'aiPromise':promise(c.context.aiPromise),
+              'allowedTypes':c.context.allowedTypes.map((v)=>v.name).toList(),
+              'promise':promise(c.promise)});
+          })()''');
+          var actual = observed;
+          if (actual['valueAsStringIsTruncated'] == true) {
+            actual = await rpc('getObject', {
+              'isolateId': isolate,
+              'objectId': observed['id'],
+              'offset': 0,
+              'count': 100000
+            });
+          }
+          if (actual['valueAsString'] is! String ||
+              actual['valueAsStringIsTruncated'] == true) {
+            throw StateError('Complete actual consequence not observable');
+          }
+          actualConsequence = jsonDecode(actual['valueAsString'] as String);
+          if (killBeforePublication) {
+            killed = process.kill(ProcessSignal.sigkill);
+            if (!killed) throw StateError('J06 worker kill failed');
+            break;
+          }
+          continue;
         }
         final key = bps[bp['id']];
         if (key == null) throw StateError('Foreign VM breakpoint');
@@ -483,8 +587,20 @@ Future<Map<String, Object?>> monitorRestore(
         'exit': exit,
         'SIGKILL': true,
         'cut': 'after-inner-admission-before-outer-owner-publication',
-        'counts': counts
+        'counts': counts,
+        'foreignClaimRejected': foreignClaimRejected,
+        'consumedClaimRejected': consumedClaimRejected,
+        'duplicateAdmissionRejected': duplicateAdmissionRejected,
+        'actualConsequence': actualConsequence,
       };
+    }
+    if (!positive &&
+        (!foreignClaimRejected ||
+            !consumedClaimRejected ||
+            !duplicateAdmissionRejected ||
+            actualConsequence == null)) {
+      throw StateError(
+          'Mandatory actual claim/consequence observations missing');
     }
     final expected = positive ? [1, 48, 1, 0] : [0, 0, 0, 0];
     requireExact(expected, counts.values.toList());
@@ -497,7 +613,11 @@ Future<Map<String, Object?>> monitorRestore(
       'phase': phase,
       'positive': positive,
       'counts': counts,
-      'requiredEntryBreakpoints': wanted.length
+      'requiredEntryBreakpoints': wanted.length,
+      'foreignClaimRejected': foreignClaimRejected,
+      'consumedClaimRejected': consumedClaimRejected,
+      'duplicateAdmissionRejected': duplicateAdmissionRejected,
+      'actualConsequence': actualConsequence
     };
   } finally {
     if (!killed) process.kill(ProcessSignal.sigkill);

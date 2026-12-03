@@ -224,7 +224,8 @@ final class _PreparedHistoricalOpening {
 }
 
 /// Restores one pristine M65 historical opening into a new private genuine
-/// runtime. The public surface deliberately stops after W1; only Pending saves.
+/// runtime. Execution stops after W1; its v3 encoder remains Pending-only.
+/// Accepted Resolved/W0 use the separate explicit typed-v4 capture API.
 final class PlayerPresidentDurableHistoricalOpeningApplication {
   PlayerPresidentDurableHistoricalOpeningApplication._(
       this._state, this._prepared) {

@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:futbol_baskanlik_m0/futbol_baskanlik_m0.dart';
 import 'package:futbol_baskanlik_m0/player_president_owned_historical_accepted_persistence.dart';
-import 'package:futbol_baskanlik_m0/player_president_owned_historical_opening_persistence.dart';
 import 'package:futbol_baskanlik_m0/player_president_durable_historical_accepted_application.dart';
 import 'package:test/test.dart';
 import 'support/owned_historical_accepted_worker.dart' as worker;

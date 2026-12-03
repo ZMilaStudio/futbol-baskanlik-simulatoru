@@ -319,7 +319,7 @@ final class PlayerPresidentOwnedSeasonApplication {
 
   PlayerPresidentOwnedSeasonStep get currentStep => _step;
 
-  /// The genuine unanswered season-zero opening is the only historical save.
+  /// Captures only the genuine unanswered season-zero opening as typed v3.
   String captureHistoricalOpening({
     required PlayerPresidentOwnedSeasonPromisePending expectedPending,
   }) {
