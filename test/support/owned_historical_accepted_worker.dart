@@ -550,21 +550,8 @@ Future<Map<String, Object?>> monitorRestore(
             on StateError { return identical(observedBoundaryForTest.applied, before); }
           })()'''), 'duplicate admission');
           duplicateAdmissionRejected = true;
-          final observed = await evaluate('''(() {
-            final c = observedBoundaryForTest.applied.consequence;
-            dynamic promise(dynamic p) => {
-              'id':p.id,'clubId':p.clubId,'seasonIndex':p.seasonIndex,'type':p.type.name,
-              'targetLeaguePosition':p.targetLeaguePosition,'targetDebtReductionBps':p.targetDebtReductionBps};
-            return jsonEncode({'kind':c.kind.name,'controlledClubId':c.controlledClubId,
-              'context':{'clubId':c.context.context.clubId,'seasonIndex':c.context.context.seasonIndex,
-                'tier':c.context.context.tier.level,'leagueSize':c.context.context.leagueSize,
-                'expectedPosition':c.context.context.expectedPosition,
-                'openingCashMinorUnits':c.context.context.openingCash.minorUnits,
-                'openingDebtMinorUnits':c.context.context.openingDebt.minorUnits},
-              'aiPromise':promise(c.context.aiPromise),
-              'allowedTypes':c.context.allowedTypes.map((v)=>v.name).toList(),
-              'promise':promise(c.promise)});
-          })()''');
+          final observed = await evaluate(
+              'jsonEncode(initial.consequenceFacts(observedBoundaryForTest.applied.consequence))');
           var actual = observed;
           if (actual['valueAsStringIsTruncated'] == true) {
             actual = await rpc('getObject', {
@@ -576,7 +563,8 @@ Future<Map<String, Object?>> monitorRestore(
           }
           if (actual['valueAsString'] is! String ||
               actual['valueAsStringIsTruncated'] == true) {
-            throw StateError('Complete actual consequence not observable');
+            throw StateError(
+                'Complete actual consequence not observable: $actual');
           }
           actualConsequence = jsonDecode(actual['valueAsString'] as String);
           if (killBeforePublication) {

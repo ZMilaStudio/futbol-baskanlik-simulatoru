@@ -92,6 +92,19 @@ void main() {
     for (final path in paths) {
       final initial = locate(worker.payload(resolved), path) as Map;
       for (final key in initial.keys) {
+        rejected(worker.mutate(resolved, (p) {
+          final at = locate(p, path) as Map;
+          final v = at[key];
+          at[key] = v is Map
+              ? []
+              : v is List
+                  ? {}
+                  : v is num
+                      ? 'wrong'
+                      : v is String
+                          ? false
+                          : {};
+        }));
         // Promise targets are deliberately nullable, all other fields required.
         for (final remove in [true, false]) {
           final raw = worker.mutate(resolved, (p) {
@@ -128,7 +141,19 @@ void main() {
       final copy = worker.envelope(resolved)..remove(key);
       expect(() => codec.decodeHistoricalAcceptedOpening(jsonEncode(copy)),
           throwsA(isA<SaveLoadException>()));
+      for (final value in [
+        null,
+        key == 'payload'
+            ? []
+            : key == 'saveVersion'
+                ? '4'
+                : false
+      ]) {
+        final bad = worker.envelope(resolved)..[key] = value;
+        rejected(jsonEncode(bad));
+      }
     }
+    rejected(jsonEncode(worker.envelope(resolved)..['unknown'] = true));
   });
   final invalid = <String, void Function(Map<String, dynamic>)>{
     'wrong origin': (p) => p['origin'] = 'historicalFullM65',
@@ -164,22 +189,52 @@ void main() {
           throwsA(isA<SaveLoadException>()));
     });
   }
-  test('R03 duplicate equal/conflicting/escaped JSON names reject', () {
-    for (final pair in [
-      ['"saveVersion":4', '"saveVersion":4,"saveVersion":4'],
-      ['"saveVersion":4', '"saveVersion":4,"saveVersion":3'],
-      [
-        '"origin":"historicalBasicX1"',
-        '"origin":"historicalBasicX1","or\\u0069gin":"historicalBasicX1"'
-      ],
-      [
-        '"choice":"finishTopHalf"',
-        '"choice":"finishTopHalf","choice":"finishTopHalf"'
-      ],
-      ['"seasonIndex":0', '"seasonIndex":0,"seasonIndex":0'],
-    ]) {
-      expect(resolved, contains(pair[0]));
-      rejected(resolved.replaceFirst(pair[0], pair[1]));
+  test('R03 duplicate equal/conflicting/escaped JSON at every inline map level',
+      () {
+    final e = worker.envelope(resolved);
+    final p = e['payload'] as Map;
+    final targets = <Map>[
+      e,
+      p,
+      p['config'] as Map,
+      p['decision'] as Map,
+      p['accepted'] as Map,
+      (p['sourceClubs'] as List).first as Map,
+      (p['sourceLeagues'] as List).first as Map,
+      ((p['accepted'] as Map)['promises'] as List).first as Map
+    ];
+    String render(Object? value, Map target, String key, int mode) {
+      if (value is List)
+        return '[' +
+            value.map((v) => render(v, target, key, mode)).join(',') +
+            ']';
+      if (value is! Map) return jsonEncode(value);
+      return '{' +
+          value.entries.map((entry) {
+            final name = entry.key as String;
+            final field =
+                jsonEncode(name) + ':' + render(entry.value, target, key, mode);
+            if (!identical(value, target) || name != key) return field;
+            final duplicateName = mode == 2
+                ? '"\\u' +
+                    name.codeUnitAt(0).toRadixString(16).padLeft(4, '0') +
+                    name.substring(1) +
+                    '"'
+                : jsonEncode(name);
+            return field +
+                ',' +
+                duplicateName +
+                ':' +
+                (mode == 1 ? 'null' : render(entry.value, target, key, mode));
+          }).join(',') +
+          '}';
+    }
+
+    for (final target in targets) {
+      for (final key in target.keys.cast<String>()) {
+        for (var mode = 0; mode < 3; mode++)
+          rejected(render(e, target, key, mode));
+      }
     }
   });
   test(

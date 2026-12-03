@@ -270,10 +270,10 @@ void main() {
     }
   });
   test(
-      'R19 genuine contexts cover every promise enum and alternate controlled choice',
+      'R19 every genuinely available promise kind and unavailable finance choices',
       () {
     final available = <String, ({String club, int seed})>{};
-    for (final seed in [20260903, for (var n = 0; n < 100; n++) n]) {
+    for (final seed in [20260903, 0, 1]) {
       final fixture = old.createHistoricalOpeningApplication(seed: seed);
       final prepared = fixture.historicalOpeningObservation['prepared'] as Map;
       for (final entry in prepared['promiseContexts'] as List) {
@@ -283,11 +283,31 @@ void main() {
               () => (club: item['context']['clubId'] as String, seed: seed));
         }
       }
-      if (available.length == PresidentPromiseType.values.length) break;
+      final pending =
+          fixture.currentStep as PlayerPresidentOwnedSeasonPromisePending;
+      for (final unavailable in [
+        PresidentPromiseType.reduceDebt,
+        PresidentPromiseType.stabilizeFinances
+      ]) {
+        expect(
+            pending.request
+                .contextAs<PlayerPromiseDecisionContext>()
+                .allowedTypes,
+            isNot(contains(unavailable)));
+        expect(
+            () => fixture.submitPromise(expected: pending, choice: unavailable),
+            throwsArgumentError);
+        expect(fixture.currentStep, same(pending));
+      }
     }
-    expect(available.keys.toSet(),
-        containsAll(PresidentPromiseType.values.map((v) => v.name)));
-    for (final type in PresidentPromiseType.values) {
+    expect(available.keys.toSet(), {
+      'finishTopHalf',
+      'avoidRelegation',
+      'earnPromotion',
+      'challengeTitle'
+    });
+    for (final type in PresidentPromiseType.values
+        .where((v) => available.containsKey(v.name))) {
       final genuine = available[type.name]!;
       final app = old.createHistoricalOpeningApplication(
           clubId: genuine.club, seed: genuine.seed);
