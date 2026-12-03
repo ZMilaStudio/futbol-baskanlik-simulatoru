@@ -272,21 +272,25 @@ void main() {
   test(
       'R19 genuine contexts cover every promise enum and alternate controlled choice',
       () {
-    final fixture = old.createHistoricalOpeningApplication();
-    final prepared = fixture.historicalOpeningObservation['prepared'] as Map;
-    final available = <String, String>{};
-    for (final entry in prepared['promiseContexts'] as List) {
-      final item = entry as Map;
-      for (final type in item['allowedTypes'] as List) {
-        available.putIfAbsent(
-            type as String, () => item['context']['clubId'] as String);
+    final available = <String, ({String club, int seed})>{};
+    for (final seed in [20260903, for (var n = 0; n < 100; n++) n]) {
+      final fixture = old.createHistoricalOpeningApplication(seed: seed);
+      final prepared = fixture.historicalOpeningObservation['prepared'] as Map;
+      for (final entry in prepared['promiseContexts'] as List) {
+        final item = entry as Map;
+        for (final type in item['allowedTypes'] as List) {
+          available.putIfAbsent(type as String,
+              () => (club: item['context']['clubId'] as String, seed: seed));
+        }
       }
+      if (available.length == PresidentPromiseType.values.length) break;
     }
     expect(available.keys.toSet(),
         containsAll(PresidentPromiseType.values.map((v) => v.name)));
     for (final type in PresidentPromiseType.values) {
-      final app =
-          old.createHistoricalOpeningApplication(clubId: available[type.name]!);
+      final genuine = available[type.name]!;
+      final app = old.createHistoricalOpeningApplication(
+          clubId: genuine.club, seed: genuine.seed);
       final pending =
           app.currentStep as PlayerPresidentOwnedSeasonPromisePending;
       expect(

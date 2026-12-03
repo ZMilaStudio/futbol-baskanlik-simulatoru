@@ -433,10 +433,23 @@ Future<Map<String, Object?>> monitorRestore(
             'getObject', {'isolateId': isolate, 'objectId': cls['id']});
         if (cls['name'] == 'PlayerPresidentPreseasonPromiseBoundary' &&
             !positive) {
-          final admission = (full['functions'] as List)
-              .singleWhere((f) => f['name'] == 'restoreAcceptedHistorical');
-          final bp = await rpc('addBreakpointAtEntry',
-              {'isolateId': isolate, 'functionId': admission['id']});
+          final scripts = await rpc('getScripts', {'isolateId': isolate});
+          final scriptRef = (scripts['scripts'] as List).singleWhere((s) =>
+              (s['uri'] as String).endsWith(
+                  '/player_president_preseason_promise_boundary.dart'));
+          final script = await rpc(
+              'getObject', {'isolateId': isolate, 'objectId': scriptRef['id']});
+          final sourceLines = (script['source'] as String).split('\n');
+          final line = sourceLines
+                  .indexWhere((s) => s.trim() == 'claim.validateFor(this);') +
+              1;
+          if (line == 0)
+            throw StateError('Missing exact admission validation observation');
+          final bp = await rpc('addBreakpoint', {
+            'isolateId': isolate,
+            'scriptId': scriptRef['id'],
+            'line': line
+          });
           admissionBreakpoint = bp['id'] as String;
         }
         final fn = (full['functions'] as List)
@@ -510,7 +523,8 @@ Future<Map<String, Object?>> monitorRestore(
           final claim = await frame('claim');
           final boundary = await frame('this');
           if (claim['id'] is! String || boundary['id'] is! String) {
-            throw StateError('Real admission values missing at VM frame');
+            throw StateError(
+                'Real admission values missing at VM frame: claim=$claim boundary=$boundary');
           }
           await evaluate('observedClaimForTest = claimValue',
               {'claimValue': claim['id'] as String});
