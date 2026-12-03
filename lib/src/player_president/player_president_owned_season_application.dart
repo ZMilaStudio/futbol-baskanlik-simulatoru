@@ -347,6 +347,42 @@ final class PlayerPresidentOwnedSeasonApplication {
             M65OwnedHistoricalOpeningState.fromGenuineCapture(capture));
   }
 
+  /// Explicit v4 capture; existing v3 Pending capture stays unchanged.
+  String captureHistoricalAcceptedOpening(
+      {required PlayerPresidentOwnedSeasonStep expectedStep}) {
+    _requireCurrent(expectedStep);
+    if (_futureOpening != null ||
+        _futureWeekly != null ||
+        _committed != null ||
+        _economy != null ||
+        _transition != null ||
+        _continuation != null ||
+        _ticketPending != null ||
+        _transferPending != null ||
+        _managerPending != null) {
+      throw StateError(
+          'Only the current historical accepted opening supports v4 capture.');
+    }
+    final String phase;
+    if (expectedStep is PlayerPresidentOwnedSeasonPromiseResolved &&
+        _weekly == null) {
+      phase = 'historicalPromiseResolved';
+    } else if (expectedStep is PlayerPresidentOwnedSeasonRunning &&
+        _weekly != null &&
+        identical(expectedStep.fixtures, _weekly!.fixtureSnapshot) &&
+        expectedStep.nextRound == 1 &&
+        expectedStep.completedMatchCount == 0) {
+      phase = 'historicalAcknowledgedW0';
+    } else {
+      throw StateError('Only Resolved or acknowledged W0 supports v4 capture.');
+    }
+    final capture = _application.captureOwnedHistoricalAcceptedOpening(
+        boundary: _boundary, phase: phase);
+    return const PlayerPresidentTicketPricingRuntimeSaveCodec()
+        .encodeHistoricalAcceptedOpening(
+            M65OwnedHistoricalAcceptedState.fromGenuineCapture(capture));
+  }
+
   /// Readback stays available after choice/ack, independently of save eligibility.
   Map<String, Object?> get historicalOpeningObservation {
     if (_futureOpening != null ||

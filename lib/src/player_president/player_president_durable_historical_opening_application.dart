@@ -307,6 +307,28 @@ final class PlayerPresidentDurableHistoricalOpeningApplication {
     return result;
   }
 
+  /// Explicit accepted-v4 capture; never broadens the v3 Pending encoder.
+  String captureHistoricalAcceptedOpening(
+      {required PlayerPresidentDurableHistoricalOpeningStep expectedStep}) {
+    _requireCurrent(expectedStep);
+    final String phase;
+    if (expectedStep is DurableHistoricalPromiseResolved && _weekly == null) {
+      phase = 'historicalPromiseResolved';
+    } else if (expectedStep is DurableHistoricalW0 &&
+        _weekly != null &&
+        identical(expectedStep.fixtures, _weekly!.fixtureSnapshot)) {
+      phase = 'historicalAcknowledgedW0';
+    } else {
+      throw StateError(
+          'Only current Resolved/W0 supports explicit v4 capture.');
+    }
+    final capture = _captureOwnedHistoricalAcceptedOpening(
+        _prepared.application, _prepared.boundary, phase);
+    return const PlayerPresidentTicketPricingRuntimeSaveCodec()
+        .encodeHistoricalAcceptedOpening(
+            M65OwnedHistoricalAcceptedState.fromGenuineCapture(capture));
+  }
+
   String encodeCurrentOpening() {
     if (_disposed || _step is! DurableHistoricalPromisePending)
       throw StateError('Only an unanswered historical opening can be saved.');

@@ -53,6 +53,8 @@ import '../save/advanced_runtime_career_engine.dart';
 part 'player_president_active_future_season_opening.dart';
 part 'player_president_durable_first_future_opening_application.dart';
 part 'player_president_durable_historical_opening_application.dart';
+part 'player_president_durable_historical_accepted_application.dart';
+part '../save/m65_owned_historical_accepted_file_store.dart';
 part '../save/m65_owned_first_future_opening_file_store.dart';
 part '../save/m65_owned_historical_opening_file_store.dart';
 part 'player_president_future_active_season_runtime.dart';
@@ -769,6 +771,12 @@ class PlayerPresidentInteractiveDecisionApplicationSession {
     }
     return boundary;
   }
+
+  OwnedHistoricalAcceptedCapture captureOwnedHistoricalAcceptedOpening({
+    required PlayerPresidentPreseasonPromiseBoundary boundary,
+    required String phase,
+  }) =>
+      _captureOwnedHistoricalAcceptedOpening(this, boundary, phase);
 
   OwnedHistoricalOpeningCapture captureOwnedHistoricalOpening({
     required PlayerPresidentPreseasonPromiseBoundary boundary,
