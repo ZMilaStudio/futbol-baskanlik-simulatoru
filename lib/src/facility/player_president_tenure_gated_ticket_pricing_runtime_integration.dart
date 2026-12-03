@@ -66,6 +66,8 @@ part '../save/m65_owned_first_future_opening_state.dart';
 part '../save/m65_owned_first_future_opening_codec.dart';
 part '../save/m65_owned_historical_opening_state.dart';
 part '../save/m65_owned_historical_opening_codec.dart';
+part '../save/m65_owned_historical_accepted_state.dart';
+part '../save/m65_owned_historical_accepted_codec.dart';
 
 class PlayerPresidentTicketPricingRuntimeCheckpoint {
   PlayerPresidentTicketPricingRuntimeCheckpoint({
@@ -112,6 +114,15 @@ class PlayerPresidentTicketPricingRuntimeSaveCodec {
   static const int currentSaveVersion = 1;
   static const int ownedOpeningSaveVersion = 2;
   static const int historicalOpeningSaveVersion = 3;
+  static const int historicalAcceptedSaveVersion = 4;
+
+  String encodeHistoricalAcceptedOpening(
+          M65OwnedHistoricalAcceptedState state) =>
+      const _HistoricalAcceptedCodec().encode(state);
+
+  M65OwnedHistoricalAcceptedState decodeHistoricalAcceptedOpening(
+          String encoded) =>
+      const _HistoricalAcceptedCodec().decode(encoded);
 
   String encodeHistoricalOpening(M65OwnedHistoricalOpeningState state) =>
       const _HistoricalOpeningCodec().encode(state);

@@ -138,13 +138,83 @@ class PlayerPresidentPreseasonPromiseBoundary {
     return boundary;
   }
 
+  /// Admits committed values to a fresh detached owner without replaying submit.
+  PlayerPresidentPreseasonPromiseApplied restoreAcceptedHistorical(
+      {required DurableHistoricalAcceptedClaim claim}) {
+    final current = _state.pending;
+    if (!identical(application.preseasonPromiseBoundary, this) ||
+        current == null ||
+        _state.applied != null ||
+        phase != PlayerPresidentPreseasonPromisePhase.pending ||
+        !identical(current.boundary, this)) {
+      throw StateError(
+          'Historical admission requires the fresh exact Pending.');
+    }
+    claim.validateFor(this);
+    final promises = claim.acceptedPromises;
+    final choice = claim.acceptedChoice;
+    if (contexts.length != 48 ||
+        promises.length != 48 ||
+        promises.map((p) => p.clubId).toSet().length != 48 ||
+        promises.map((p) => p.id).toSet().length != 48) {
+      throw StateError('Historical admitted promise coverage differs.');
+    }
+    for (var i = 0; i < 48; i++) {
+      final c = contexts[i];
+      final p = promises[i];
+      final expected = c.controlledClubId == proof.controlledClubId
+          ? PlayerPresidentPromiseGenerator.canonicalPromiseFor(
+              context: c.context, type: choice)
+          : c.aiPromise;
+      if (p.id != expected.id ||
+          p.clubId != expected.clubId ||
+          p.seasonIndex != expected.seasonIndex ||
+          p.type != expected.type ||
+          p.targetLeaguePosition != expected.targetLeaguePosition ||
+          p.targetDebtReductionBps != expected.targetDebtReductionBps) {
+        throw StateError('Admitted historical promise primitive mismatch.');
+      }
+    }
+    final controlled = current.context;
+    if (!controlled.allowedTypes.contains(choice) ||
+        current.request.sequence != 1 ||
+        current.request.kind !=
+            PlayerPresidentInteractiveDecisionKind.promise ||
+        current.request.clubId != proof.controlledClubId ||
+        !identical(
+            controlled,
+            contexts.singleWhere(
+                (c) => c.controlledClubId == proof.controlledClubId)) ||
+        current.request.keyNamespace !=
+            'preseason-promise/v1:' + proof.seasonOpening.originSourceDigest) {
+      throw StateError('Historical admission decision binding differs.');
+    }
+    final promise =
+        promises.singleWhere((p) => p.clubId == proof.controlledClubId);
+    final consequence = PlayerPresidentPromiseConsequence(
+        context: controlled, promise: promise);
+    final result = PlayerPresidentPreseasonPromiseApplied._(
+        sourceIdentity: proof.seasonOpening.originSourceDigest,
+        seasonIndex: proof.seasonIndex,
+        controlledClubId: proof.controlledClubId,
+        controlledPresidentId: controlledPresidentId,
+        acceptedRequestKey: current.request.key,
+        acceptedChoice: choice,
+        consequence: consequence,
+        activePromises: promises);
+    claim.consumeFor(this);
+    _state = _PreseasonPromiseState(applied: result);
+    return result;
+  }
+
   PlayerPresidentPreseasonPromiseApplied submit({
     required PlayerPresidentPreseasonPromisePending pending,
     required PresidentPromiseType choice,
     PlayerPresidentInteractiveDecisionRequest? request,
   }) {
     if (!identical(application.preseasonPromiseBoundary, this)) {
-      throw StateError('A foreign or unowned preseason boundary cannot submit.');
+      throw StateError(
+          'A foreign or unowned preseason boundary cannot submit.');
     }
     final current = _state.pending;
     final submitted = request ?? pending.request;
@@ -291,5 +361,6 @@ class _PreseasonPromiseGatewayProvider extends PlayerPromiseDecisionProvider {
   void onApplied(
     PlayerPromiseDecisionContext context,
     PresidentPromise promise,
-  ) => gateway.onPromiseApplied(context, promise);
+  ) =>
+      gateway.onPromiseApplied(context, promise);
 }

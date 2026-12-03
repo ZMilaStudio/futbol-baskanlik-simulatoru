@@ -2742,3 +2742,14 @@ Production base `c41f07f41e39d913432c4456c7a49f7d230078ee`, tree `e0b5541fab97dd
 Genuine current historical Promise Pending capture; separate typed M65 historicalv3 blueprint/codec; private original-input order ve genuine wrapper producer provenance; detached canonical initial preparation ve context/digest match sonrası fresh narrow owner; explicit choice/ack/W0/W1; isolated G1a manual store uygulanıyor. Reserved original üzerinde M80 guard bypass edilmez; proof verification ayrı PRISTINE comparison source üzerinde yapılır. Actual Pending/M56/weekly kernels reuse edilir, annual/historical replay yapılmaz.
 
 M65 sole persisted authority; v1/v2 nested semantics unchanged; historical manager0/history/receipt yok, FULL-M65 historical equivalence UNPROVEN. Saved-mobile flow unchanged; new mobile entry yok. Yeni schema/phase özellikleri yalnız bu historical unopened decision cut'ı içindir. Validation henüz devam ediyor; final implementation kanıtı exact HEAD/tree ve ayrı validation loglarıyla raporlanır, önceki Slice1 sonuçları yeni source'a taşınmaz.
+
+
+## M102 historical accepted opening — typed M65 v4
+
+Owner N1–N4 ve exact design `f896e677f132d5424c7c10bb66b4724b3430e2ba` kapsamında genuine historical season0 Promise Resolved ve acknowledged W0 için ayrı typed M65 v4 desteği eklendi. Original full owner ve mevcut v3-restored owner yalnız explicit yeni capture API ile v4 üretir; v3 Pending-only encoder genişlemedi.
+
+Kalıcı root, orijinal sıralı başlangıç blueprint'i ve gerçek kabul edilmiş 48 promise değerini taşır. Restore, bunları mevcut saf canonical producer değerlerine karşı bütün primitive alanlarıyla doğrulayıp kapalı/private-minted claim üzerinden taze detached runtime'a bağlar. Submit/M56.generate/onApplied replay yoktur; kaydedilmiş W0 için public acknowledgement tekrar çalıştırılmaz. Restored facade yalnız Resolved→explicit ack→W0→W1 veya W0→W1 çalıştırır; W1 terminal ve kaydedilemez.
+
+Legacy M65 v1, first-future v2 ve historical Pending v3 wire/validator anlamları korunur. Historical manager authority unavailable by design, historical FULL-M65 equivalence UNPROVEN kalır. M65 sole persisted authority; mevcut saved-mobile flow, katalog/navigation, autosave, G1b, B1/B2/postseason restore ve release kapsamı değişmedi. Yeni typed manual store G1a single-writer/non-overlapping-owner sınırındadır; canonical-identical no-op, incompatible target refusal ve orphan-ignore korunur. Checksum/digest authentication değildir.
+
+R01–R22/J01–J08, bağımsız OS-process ve gerçek VM entry-counter kanıtı bu birimin kabul şartlarıdır. Final ölçülen test/CI sayıları exact final HEAD'e ait validation kayıtları ve PR raporunda ayrı doğrulanır; bu kabiliyet bölümü bütün Slice2 veya mobile-ready/merged ilanı değildir.

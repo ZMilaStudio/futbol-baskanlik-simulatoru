@@ -224,7 +224,8 @@ final class _PreparedHistoricalOpening {
 }
 
 /// Restores one pristine M65 historical opening into a new private genuine
-/// runtime. The public surface deliberately stops after W1; only Pending saves.
+/// runtime. Execution stops after W1; its v3 encoder remains Pending-only.
+/// Accepted Resolved/W0 use the separate explicit typed-v4 capture API.
 final class PlayerPresidentDurableHistoricalOpeningApplication {
   PlayerPresidentDurableHistoricalOpeningApplication._(
       this._state, this._prepared) {
@@ -305,6 +306,28 @@ final class PlayerPresidentDurableHistoricalOpeningApplication {
     _weekly = weekly;
     _step = result;
     return result;
+  }
+
+  /// Explicit accepted-v4 capture; never broadens the v3 Pending encoder.
+  String captureHistoricalAcceptedOpening(
+      {required PlayerPresidentDurableHistoricalOpeningStep expectedStep}) {
+    _requireCurrent(expectedStep);
+    final String phase;
+    if (expectedStep is DurableHistoricalPromiseResolved && _weekly == null) {
+      phase = 'historicalPromiseResolved';
+    } else if (expectedStep is DurableHistoricalW0 &&
+        _weekly != null &&
+        identical(expectedStep.fixtures, _weekly!.fixtureSnapshot)) {
+      phase = 'historicalAcknowledgedW0';
+    } else {
+      throw StateError(
+          'Only current Resolved/W0 supports explicit v4 capture.');
+    }
+    final capture = _captureOwnedHistoricalAcceptedOpening(
+        _prepared.application, _prepared.boundary, phase);
+    return const PlayerPresidentTicketPricingRuntimeSaveCodec()
+        .encodeHistoricalAcceptedOpening(
+            M65OwnedHistoricalAcceptedState.fromGenuineCapture(capture));
   }
 
   String encodeCurrentOpening() {
